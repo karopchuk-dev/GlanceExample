@@ -24,12 +24,23 @@ import androidx.compose.ui.unit.sp
 import androidx.glance.text.FontWeight
 import androidx.glance.text.TextStyle
 import java.util.Locale
+import androidx.compose.ui.unit.DpSize
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalSize
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.size
+import com.masters.glanceexample.R
 
 class StockAppWidget : GlanceAppWidget() {
 
     companion object {
 
         private var updateJob: Job? = null
+        private val smallMode = DpSize(100.dp, 80.dp)
+        private val mediumMode = DpSize(120.dp, 120.dp)
 
         @Synchronized
         private fun startPeriodicUpdates(context: Context) {
@@ -64,6 +75,10 @@ class StockAppWidget : GlanceAppWidget() {
         }
     }
 
+    override val sizeMode: SizeMode = SizeMode.Responsive(
+        setOf(smallMode, mediumMode)
+    )
+
     override suspend fun provideGlance(
         context: Context,
         id: GlanceId
@@ -81,7 +96,16 @@ class StockAppWidget : GlanceAppWidget() {
 
     @Composable
     fun GlanceContent(stateCount: Float, change: Int) {
-        Small(stateCount, change)
+        val size = LocalSize.current
+
+        if (
+            size.width >= mediumMode.width &&
+            size.height >= mediumMode.height
+        ) {
+            Medium(stateCount, change)
+        } else {
+            Small(stateCount, change)
+        }
     }
 
     @Composable
@@ -93,6 +117,39 @@ class StockAppWidget : GlanceAppWidget() {
                 .padding(6.dp)
         ) {
             StockDisplay(stateCount, change)
+        }
+    }
+
+    @Composable
+    private fun Medium(stateCount: Float, change: Int) {
+        Column(
+            horizontalAlignment =
+                Alignment.Horizontal.CenterHorizontally,
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .cornerRadius(15.dp)
+                .background(GlanceTheme.colors.background)
+                .padding(6.dp)
+        ) {
+            StockDisplay(stateCount, change)
+
+            if (change != 0) {
+                Image(
+                    provider = ImageProvider(
+                        if (change > 0) {
+                            R.drawable.up_arrow
+                        } else {
+                            R.drawable.down_arrow
+                        }
+                    ),
+                    contentDescription = if (change > 0) {
+                        "Price increased"
+                    } else {
+                        "Price decreased"
+                    },
+                    modifier = GlanceModifier.size(36.dp)
+                )
+            }
         }
     }
 
@@ -137,5 +194,14 @@ class StockAppWidget : GlanceAppWidget() {
 fun StockWidgetPreview() {
     GlanceTheme {
         StockAppWidget().GlanceContent(24.37f, -16)
+    }
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 160, heightDp = 160)
+@Composable
+fun StockWidgetMediumPreview() {
+    GlanceTheme {
+        StockAppWidget().GlanceContent(21.13f, -37)
     }
 }
