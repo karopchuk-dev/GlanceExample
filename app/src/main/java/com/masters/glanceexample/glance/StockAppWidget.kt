@@ -33,6 +33,8 @@ import androidx.glance.appwidget.cornerRadius
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.size
 import com.masters.glanceexample.R
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.action.actionRunCallback
 
 class StockAppWidget : GlanceAppWidget() {
 
@@ -112,6 +114,7 @@ class StockAppWidget : GlanceAppWidget() {
     private fun Small(stateCount: Float, change: Int) {
         Column(
             modifier = GlanceModifier
+                .clickable(actionRunCallback<RefreshPriceAction>())
                 .fillMaxSize()
                 .background(GlanceTheme.colors.background)
                 .padding(6.dp)
@@ -126,6 +129,7 @@ class StockAppWidget : GlanceAppWidget() {
             horizontalAlignment =
                 Alignment.Horizontal.CenterHorizontally,
             modifier = GlanceModifier
+                .clickable(actionRunCallback<RefreshPriceAction>())
                 .fillMaxSize()
                 .cornerRadius(15.dp)
                 .background(GlanceTheme.colors.background)
