@@ -13,7 +13,8 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.text.Text
-
+import androidx.glance.preview.ExperimentalGlancePreviewApi
+import androidx.glance.preview.Preview
 class StockAppWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(
@@ -37,5 +38,13 @@ class StockAppWidget : GlanceAppWidget() {
         ) {
             Text("Demo")
         }
+    }
+}
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(widthDp = 160, heightDp = 100)
+@Composable
+fun StockWidgetPreview() {
+    GlanceTheme {
+        StockAppWidget().GlanceContent()
     }
 }
