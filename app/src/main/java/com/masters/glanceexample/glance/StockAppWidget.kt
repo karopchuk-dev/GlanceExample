@@ -18,6 +18,12 @@ import androidx.glance.text.Text
 import androidx.glance.preview.ExperimentalGlancePreviewApi
 import androidx.glance.preview.Preview
 import kotlinx.coroutines.*
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.sp
+import androidx.glance.text.FontWeight
+import androidx.glance.text.TextStyle
+import java.util.Locale
 
 class StockAppWidget : GlanceAppWidget() {
 
@@ -66,21 +72,62 @@ class StockAppWidget : GlanceAppWidget() {
 
         provideContent {
             GlanceTheme {
-                GlanceContent()
+                val stateCount by PriceDataRepo.currentPrice.collectAsState()
+
+                GlanceContent(stateCount, PriceDataRepo.change)
             }
         }
     }
 
     @Composable
-    fun GlanceContent() {
+    fun GlanceContent(stateCount: Float, change: Int) {
+        Small(stateCount, change)
+    }
+
+    @Composable
+    private fun Small(stateCount: Float, change: Int) {
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
                 .background(GlanceTheme.colors.background)
-                .padding(8.dp)
+                .padding(6.dp)
         ) {
-            Text("Demo")
+            StockDisplay(stateCount, change)
         }
+    }
+
+    @Composable
+    private fun StockDisplay(stateCount: Float, change: Int) {
+        val color = when {
+            change > 0 -> GlanceTheme.colors.primary
+            change < 0 -> GlanceTheme.colors.error
+            else -> GlanceTheme.colors.onBackground
+        }
+
+        val textStyle = TextStyle(
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = color
+        )
+
+        Text(
+            text = PriceDataRepo.ticker,
+            style = TextStyle(
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = GlanceTheme.colors.onBackground
+            )
+        )
+
+        Text(
+            text = String.format(Locale.US, "%.2f", stateCount),
+            style = textStyle
+        )
+
+        Text(
+            text = "$change %",
+            style = textStyle
+        )
     }
 }
 
@@ -89,6 +136,6 @@ class StockAppWidget : GlanceAppWidget() {
 @Composable
 fun StockWidgetPreview() {
     GlanceTheme {
-        StockAppWidget().GlanceContent()
+        StockAppWidget().GlanceContent(24.37f, -16)
     }
 }
